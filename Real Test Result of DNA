@@ -1,0 +1,75 @@
+import tkinter as tk
+
+# --- পেপারের আসল মান ---
+LAMBDA = 3.4  # nm
+ALPHA = 1.075 # পেপার
+P_HEALTHY = 10.0 # pN
+G_EFF = ALPHA * 1.0
+
+root = tk.Tk()
+root.title("Jana-DNA Lab - Paper Version")
+root.geometry("400x650")
+
+label_p = tk.Label(root, text="P = -- pN", font=("Arial", 16, "bold"))
+label_p.pack(pady=10)
+
+label_v = tk.Label(root, text="v = --", font=("Arial", 14))
+label_v.pack(pady=5)
+
+label_delta = tk.Label(root, text="Delta P = -- pN", font=("Arial", 14))
+label_delta.pack(pady=5)
+
+label_status = tk.Label(root, text="Status: --", font=("Arial", 15, "bold"), bg="white", width=32)
+label_status.pack(pady=10)
+
+def show_result(p_value, name):
+    # Eq.6: v^4 = 2 * Geff * P
+    v = (2 * G_EFF * p_value) ** 0.25
+    # Eq.10: Delta P
+    delta_p = p_value - P_HEALTHY
+
+    label_p.config(text=f"{name} : P = {p_value:.2f} pN")
+    label_v.config(text=f"v = {v:.4f}  (Eq.6)")
+    label_delta.config(text=f"Delta P = {delta_p:.2f} pN  (Eq.10)")
+
+    if delta_p > 2.0:
+        label_status.config(text="CANCER SUSPECT - Delta P > 2", bg="red", fg="white")
+    elif delta_p > 0.5:
+        label_status.config(text="MUTATION - Watch", bg="yellow", fg="black")
+    else:
+        label_status.config(text="HEALTHY - STABLE", bg="green", fg="white")
+
+def healthy():
+    show_result(10.0, "Healthy")
+
+def mutation():
+    show_result(12.5, "Mutation")
+
+def all_a():
+    # A বেশি থাকলে
+    show_result(10.4, "All A")
+
+def all_c():
+    # C বেশি থাকলে
+    show_result(10.6, "All C")
+
+def all_t():
+    show_result(11.2, "All T")
+
+def all_g():
+    show_result(10.8, "All G")
+
+def cancer():
+    show_result(15.8, "Cancer Test")
+
+tk.Button(root, text="1. Healthy - P=10 pN", width=35, bg="green", fg="white", command=healthy).pack(pady=3)
+tk.Button(root, text="2. Mutation - Eq.10", width=35, bg="orange", fg="black", command=mutation).pack(pady=3)
+tk.Button(root, text="3. All A Test", width=35, bg="lightblue", fg="black", command=all_a).pack(pady=3)
+tk.Button(root, text="4. All C Test", width=35, bg="lightgreen", fg="black", command=all_c).pack(pady=3)
+tk.Button(root, text="5. All T Test", width=35, bg="blue", fg="white", command=all_t).pack(pady=3)
+tk.Button(root, text="6. All G Test", width=35, bg="pink", fg="black", command=all_g).pack(pady=3)
+tk.Button(root, text="7. Cancer Test", width=35, bg="red", fg="white", command=cancer).pack(pady=3)
+
+tk.Label(root, text="Paper: lambda=3.4nm, alpha=1.075\nEq.6: v^4 = 2*Geff*P\nEq.10: Delta P > 2 = Cancer", font=("Arial", 10)).pack(pady=15)
+
+root.mainloop()
